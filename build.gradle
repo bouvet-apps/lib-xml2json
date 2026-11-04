@@ -21,14 +21,17 @@ configurations {
         canBeConsumed = false
         transitive = false
     }
-    implementation.extendsFrom include
+    compileOnly.extendsFrom include
+    testImplementation.extendsFrom include
 }
 
 dependencies {
-    implementation xplibs.api.core
-    implementation xplibs.api.portal
-    include "org.json:json:20230618"
+    compileOnly xplibs.api.core
+    compileOnly xplibs.api.portal
+    include "org.json:json:20231013"
 
+    testImplementation xplibs.api.core
+    testImplementation xplibs.api.portal
     testImplementation "com.enonic.xp:testing:${xpVersion}"
     testImplementation platform('org.junit:junit-bom:6.0.1')
     testImplementation 'org.junit.jupiter:junit-jupiter'
