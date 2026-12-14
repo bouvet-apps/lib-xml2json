@@ -1,6 +1,7 @@
 plugins {
+    id 'java'
     id 'maven-publish'
-    id "com.enonic.xp.app" version "3.6.1"
+    id 'com.enonic.xp.base'
 }
 
 publishing {
@@ -15,18 +16,36 @@ publishing {
     }
 }
 
-app {
-    name = project.ext.appName
-    displayName = project.ext.displayName
-    vendorName = project.ext.vendorName
-    vendorUrl = project.ext.vendorUrl
-    systemVersion = "${xpVersion}"
+configurations {
+    include {
+        canBeConsumed = false
+        transitive = false
+    }
+    compileOnly.extendsFrom include
+    testImplementation.extendsFrom include
 }
 
 dependencies {
-    implementation "com.enonic.xp:core-api:${xpVersion}"
-    implementation "com.enonic.xp:portal-api:${xpVersion}"
-    include "org.json:json:20230618"
+    compileOnly xplibs.api.core
+    compileOnly xplibs.api.portal
+    include "org.json:json:20231013"
+
+    testImplementation xplibs.api.core
+    testImplementation xplibs.api.portal
+    testImplementation "com.enonic.xp:testing:${xpVersion}"
+    testImplementation platform('org.junit:junit-bom:6.0.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    from({ configurations.include.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
 }
 
 repositories {
@@ -38,6 +57,6 @@ repositories {
 version = "${jarVersion}"
 
 wrapper {
-    gradleVersion = '8.11.1'
+    gradleVersion = '9.5.0'
     distributionType = Wrapper.DistributionType.BIN
 }
